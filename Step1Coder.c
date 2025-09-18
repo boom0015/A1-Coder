@@ -63,88 +63,100 @@
 #include "Step1Coder.h"
 #endif
 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
  // Function to perform the Vigenère cipher (encoding or decoding)
 void vigenereFile(const eString inputFileName, const eString outputFileName, const eString key, eint encode) {
-	//file pointers
-	FILE* inputFile;
-	FILE* outputFile;
-
 	//local variables
 	eint fSize = 0;
-	eint field;
-	eString line=NULL;
-	eint i;
-	errno_t err;
+	eint field = 0;
+	echar inputChar;
+	eint i= 0;
+	eint j = 0;
+	echar x;
+	eString hello= "Hello world";
 
 	printf("%s ", inputFileName);
-	// open both the input and output files and create an output file if the file does not exist
-	err = fopen_s(&inputFile,inputFileName, "r");
-	if (err !=0) {
-		printf("File %s does not exist ",inputFileName);
-		exit(1);
+	// create both the input and output files and create an output file if the file does not exist
+	printf("Hello");
+	FILE* inputFile=fopen(inputFileName, "r");
+	FILE* outputFile = fopen(outputFileName, "w");
+	if (inputFile == NULL) {
+		perror("Error");
+		exit(100);
 	}
-	fopen_s(&outputFile, outputFileName, "w");
 
-	//get the size of the of the file
-	fSize = getSizeOfFile(inputFileName);
-	
-	//check if the are encoding or decoding
-	if (encode = 0) {
-		do {
-			field = fscanf_s(inputFile, "%s\n", line,fSize);
-			if (field == 1) {
-				printf("%s", line);
+	//check if the user is trying to encode or decode
+	if (encode == 0) {
+		//get the char from the file
+		while ((inputChar = fgetc(inputFile)) != EOF) {
+			//calculate the correct char
+			x = (inputChar - key[i]+126) % 126;
+
+			// see if the value of the char is negative
+			if (x < 0) {
+				x = x * -1;
 			}
-		} while (!feof(inputFile));
+
+			//see if the value of the char is less then 32 but not 9
+			if (x < 32&&x!=9) {
+				x = x + 32;
+			}
+
+			//increment i and check if i has reached the end of the key
+			i++;
+			if (i == 7); {
+				i = 0;
+			}
+
+			//print the char to the file or a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
 	}
 	else {
+		
+		//get the char of the from the file
+		while((inputChar = fgetc(inputFile))!=EOF){
 
+			//calculate the new char
+			x = ((inputChar + key[i]) % 126);
+
+			//check if the value is greater than 32
+			if (x < 32) {
+				x = x + 32;
+			}
+
+			//increment i and check if the end of the key has been reached
+			i++;
+			if (i == 7); {
+				i = 0;
+			}
+
+			// write the char to file or  a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
 	}
-	
+
+	// close the files
+	fclose(inputFile);
+	fclose(outputFile);
 }
 
 // Function to perform the Vigenère cipher (encoding or decoding)
 eString vigenereMem(const eString inputFileName, const eString key, eint encode) {
 	// TO_DO define the return type and local variables
-	eint field;
-	eString output = NULL;
-	eString line=NULL;
-	FILE* inputFile;
-	fopen_s(&inputFile, inputFileName, "r");
-	if (inputFile == NULL) {
-		printf("File does not exist");
-		exit(1);
-	}
-	eint size = getSizeOfFile(inputFileName);
-	do {
-		//field = fscanf_s(inputFile, size, "%s\n", line);
-	} while (!feof(inputFile));
-	// TO_DO: Check defensive programming
-	// TO_DO: Use the logic to code/decode - consider the logic about visible chars only
-	
+
+	eString output=NULL;
 	return output;
+
 }
 
 // Function to encode (cypher)
