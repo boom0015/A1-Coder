@@ -63,87 +63,189 @@
 #include "Step1Coder.h"
 #endif
 
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
  // Function to perform the Vigenère cipher (encoding or decoding)
 void vigenereFile(const eString inputFileName, const eString outputFileName, const eString key, eint encode) {
-	//file pointers
-	FILE* inputFile;
-	FILE* outputFile;
+	FILE* output = fopen(outputFileName, "w");
+	if (output == NULL) {
+		printf("Could not open file: %s \n", outputFileName);
+		exit(EXIT_FAILURE);
+	}
+	else {
+		printf("Output File %s opened successfully \n", outputFileName);
+	}
+	eString postOpString;
+	postOpString = vigenereMem(inputFileName, key, encode);
 
+
+	fputs(postOpString, output);
+	fclose(output);
+	
+	free(postOpString);
+
+
+	/*
 	//local variables
 	eint fSize = 0;
-	eint field;
-	eString line=NULL;
-	eint i;
-	errno_t err;
+	eint field = 0;
+	echar inputChar;
+	eint i = 0;
+	eint j = 0;
+	echar x;
+	eString hello = "Hello world";
 
 	printf("%s ", inputFileName);
-	// open both the input and output files and create an output file if the file does not exist
-	err = fopen_s(&inputFile,inputFileName, "r");
-	if (err !=0) {
-		printf("File %s does not exist ",inputFileName);
-		exit(1);
+	// create both the input and output files and create an output file if the file does not exist
+	printf("Hello");
+	FILE* inputFile = fopen(inputFileName, "r");
+	FILE* outputFile = fopen(outputFileName, "w");
+	if (inputFile == NULL) {
+		perror("Error");
+		exit(100);
 	}
-	fopen_s(&outputFile, outputFileName, "w");
 
-	//get the size of the of the file
-	fSize = getSizeOfFile(inputFileName);
-	
-	//check if the are encoding or decoding
-	if (encode = 0) {
-		do {
-			field = fscanf_s(inputFile, "%s\n", line,fSize);
-			if (field == 1) {
-				printf("%s", line);
+	//check if the user is trying to encode or decode
+	if (encode == DECYPHER) {
+		//get the char from the file
+		while ((inputChar = fgetc(inputFile)) != EOF) {
+			//calculate the correct char
+			x = (inputChar - key[i] + 126) % 126;
+
+			// see if the value of the char is negative
+			if (x < 0) {
+				x = x * -1;
 			}
-		} while (!feof(inputFile));
+
+			//see if the value of the char is less then 32 but not 9
+			if (x < 32 && x != 9) {
+				x = x + 32;
+			}
+
+			//increment i and check if i has reached the end of the key
+			i++;
+			if (i == 7) {
+				i = 0;
+			}
+
+			//print the char to the file or a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
 	}
 	else {
 
+		//get the char of the from the file
+		while ((inputChar = fgetc(inputFile)) != EOF) {
+
+			//calculate the new char
+			x = ((inputChar + key[i]) % 126);
+
+			//check if the value is greater than 32
+			if (x < 32) {
+				x = x + 32;
+			}
+
+			//increment i and check if the end of the key has been reached
+			i++;
+			if (i == 7) {
+				i = 0;
+			}
+
+			// write the char to file or  a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
 	}
-	
+
+	// close the files
+	fclose(inputFile);
+	fclose(outputFile);
+	//zzajshgdiqwwtdahjsdbkyudrqwuyhdjvastf
+}
+*/
 }
 
 // Function to perform the Vigenère cipher (encoding or decoding)
 eString vigenereMem(const eString inputFileName, const eString key, eint encode) {
-	// TO_DO define the return type and local variables
-	eint field;
-	eString output = NULL;
-	eString line=NULL;
-	FILE* inputFile;
-	fopen_s(&inputFile, inputFileName, "r");
-	if (inputFile == NULL) {
-		printf("File does not exist");
-		exit(1);
-	}
-	eint size = getSizeOfFile(inputFileName);
-	do {
-		//field = fscanf_s(inputFile, size, "%s\n", line);
-	} while (!feof(inputFile));
-	// TO_DO: Check defensive programming
-	// TO_DO: Use the logic to code/decode - consider the logic about visible chars only
 	
+	eString output; //The encoded 
+	eString line;
+	eint keyLength = strlen(key);
+	
+	eint fileSize = getSizeOfFile(inputFileName); //Get size of file for string allocation
+	output = malloc(fileSize + 1); //Allocate memory for the big ass string that will hold output.
+
+
+	printf("%s \n", inputFileName);
+	FILE* input = fopen(inputFileName, "r");
+	if (input == NULL) {
+		printf("Could not open file %s", inputFileName);
+		exit(EXIT_FAILURE);
+	}
+	else {
+		printf("Input File %s opened successfully \n", inputFileName);
+	}
+	/*printf(outputFileName);
+	FILE* output = fopen(outputFileName, "w");
+	if (output == NULL) {
+		printf("Could not open file: %s \n", outputFileName);
+		exit(EXIT_FAILURE);
+	}
+	else {
+		printf("Output File %s opened successfully \n", outputFileName);
+	}
+	*/
+	
+	
+	
+	
+	//MOVE THIS TO A HELPER METHOD LATER 
+	//Scan files line by line using fgets and cipher or decypher based on the passed value. 
+	//The logic here will be to reduce the range of our operations down to the 127-32 - delete = 95 characters - delete =  wrap at 94 characters
+	//that are actually printable. Then at the end, add 32 to everything circumventing the 32 control characters
+	
+	
+	
+	eint stringPos = 0;
+	eint inputChar;
+	eint outputChar;
+	echar printChar;
+	eint i = 0;
+	eint range = 95;
+	
+	while ((inputChar = fgetc(input)) != EOF) {
+		if (inputChar == '\n') {
+			output[stringPos] = '\n';
+		}
+		else {
+			outputChar = inputChar - 32; //Subtract non printables from output
+			if (encode == CYPHER) { //If encode = 1 / encrypting
+				outputChar = ((outputChar + (key[i]-32)) % range);
+			}
+			else { //DECYPHER
+				outputChar = ((outputChar + range) - (key[i]-32) + range) % range;
+			}
+			//Readd the 32 characters stripped, cast to char
+			outputChar = outputChar + 32;
+			printChar = (char)outputChar;
+			output[stringPos] = printChar;
+			//increment key, reset if length reached.
+			i++;
+			if (i == keyLength) {
+				i = 0;
+			}
+		}
+		stringPos++;
+	}
+	output[stringPos] = '\0';
+	fclose(input);
 	return output;
 }
 
@@ -159,7 +261,16 @@ void decypher(const eString inputFileName, const eString outputFileName, const e
 
 // TO_DO: Get file size (util method)
 eint getSizeOfFile(const eString filename) {
+	FILE* input = fopen(filename, "rb");
+	if (input == NULL) {
+		printf("Could not open file %s", filename);
+		exit(EXIT_FAILURE);
+	}
+
 	eint size = 0;
-	size = sizeof(filename);
-    return size;
+	while (fgetc(input) != EOF) {
+		size++;
+	}
+	fclose(input);
+	return size;
 }
