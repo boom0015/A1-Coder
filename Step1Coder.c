@@ -70,9 +70,7 @@ void vigenereFile(const eString inputFileName, const eString outputFileName, con
 	eint field = 0;
 	echar inputChar;
 	eint i= 0;
-	eint j = 0;
 	echar x;
-	eString hello= "Hello world";
 
 	printf("%s ", inputFileName);
 	// create both the input and output files and create an output file if the file does not exist
@@ -89,21 +87,14 @@ void vigenereFile(const eString inputFileName, const eString outputFileName, con
 		//get the char from the file
 		while ((inputChar = fgetc(inputFile)) != EOF) {
 			//calculate the correct char
-			x = (inputChar - key[i]+126) % 126;
+			x = ((inputChar -32 )- (key[i]-32)+95) % 95;
 
-			// see if the value of the char is negative
-			if (x < 0) {
-				x = x * -1;
-			}
-
-			//see if the value of the char is less then 32 but not 9
-			if (x < 32&&x!=9) {
-				x = x + 32;
-			}
+			//add 32 to the char
+			x=x+32;
 
 			//increment i and check if i has reached the end of the key
 			i++;
-			if (i == 7); {
+			if(i == 7) {
 				i = 0;
 			}
 
@@ -122,16 +113,14 @@ void vigenereFile(const eString inputFileName, const eString outputFileName, con
 		while((inputChar = fgetc(inputFile))!=EOF){
 
 			//calculate the new char
-			x = ((inputChar + key[i]) % 126);
+			x = (((inputChar-32) + (key[i]-32)) % 95);
 
-			//check if the value is greater than 32
-			if (x < 32) {
-				x = x + 32;
-			}
+			//add 32 to the char
+			x = x + 32;
 
 			//increment i and check if the end of the key has been reached
 			i++;
-			if (i == 7); {
+			if (i == 7) {
 				i = 0;
 			}
 
