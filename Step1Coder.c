@@ -150,7 +150,7 @@ void vigenereFile(const eString inputFileName, const eString outputFileName, con
 
 			//increment i and check if the end of the key has been reached
 			i++;
-			if (i == 7) {
+			if (i == 7); {
 				i = 0;
 			}
 
@@ -224,13 +224,18 @@ eString vigenereMem(const eString inputFileName, const eString key, eint encode)
 		if (inputChar == '\n') {
 			output[stringPos] = '\n';
 		}
-		else {
+		else if(inputChar == '\t'){ 
+			output[stringPos] = '\t';
+		}
+		else{
+			outputChar = 0;//reset output to 0
+
 			outputChar = inputChar - 32; //Subtract non printables from output
 			if (encode == CYPHER) { //If encode = 1 / encrypting
-				outputChar = ((outputChar + (key[i]-32)) % range);
+				outputChar = ((outputChar + range) + (key[i]-32)) % range;
 			}
 			else { //DECYPHER
-				outputChar = ((outputChar + range) - (key[i]-32) + range) % range;
+				outputChar = (((outputChar + range) - ((int)key[i]-32)) + range) % range;
 			}
 			//Readd the 32 characters stripped, cast to char
 			outputChar = outputChar + 32;
