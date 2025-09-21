@@ -2,30 +2,30 @@
 ************************************************************
 * COMPILERS COURSE - Algonquin College
 * Code version: Fall, 2025
-* Author: TO_DO
+* Author: Darryl Boomhour, Ethan
 * Professors: Paulo Sousa
 ************************************************************
 #
 # ECHO "=---------------------------------------="
 # ECHO "|  COMPILERS - ALGONQUIN COLLEGE (F25)  |"
 # ECHO "=---------------------------------------="
-# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@           %&@@@@@@@@@@@     @@    î
-# ECHO "    @@       @%% (@@@@@@@@@  @     @@    î
-# ECHO "    @@      @& @   @ @       @     @@    î
-# ECHO "    @@     @ @ %  / /   @@@@@@     @@    î
-# ECHO "    @@      & @ @  @@              @@    î
-# ECHO "    @@       @/ @*@ @ @   @        @@    î
-# ECHO "    @@           @@@@  @@ @ @      @@    î
-# ECHO "    @@            /@@    @@@ @     @@    î
-# ECHO "    @@     @      / /     @@ @     @@    î
-# ECHO "    @@     @ @@   /@/   @@@ @      @@    î
-# ECHO "    @@     @@@@@@@@@@@@@@@         @@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@         S O F I A           @@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    î
+# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@           %&@@@@@@@@@@@     @@    ‚Äù
+# ECHO "    @@       @%% (@@@@@@@@@  @     @@    ‚Äù
+# ECHO "    @@      @& @   @ @       @     @@    ‚Äù
+# ECHO "    @@     @ @ %  / /   @@@@@@     @@    ‚Äù
+# ECHO "    @@      & @ @  @@              @@    ‚Äù
+# ECHO "    @@       @/ @*@ @ @   @        @@    ‚Äù
+# ECHO "    @@           @@@@  @@ @ @      @@    ‚Äù
+# ECHO "    @@            /@@    @@@ @     @@    ‚Äù
+# ECHO "    @@     @      / /     @@ @     @@    ‚Äù
+# ECHO "    @@     @ @@   /@/   @@@ @      @@    ‚Äù
+# ECHO "    @@     @@@@@@@@@@@@@@@         @@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@         S O F I A           @@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    ‚Äù
 # ECHO "                                         "
 # ECHO "[CODER SCRIPT ..........................]"
 # ECHO "                                         "
@@ -35,7 +35,7 @@
 ***********************************************************
 * File name: Reader.c
 * Compiler: MS Visual Studio 2022
-* Course: CST 8152 ñ Compilers, Lab Section: [011, 012, 013]
+* Course: CST 8152 ‚Äì Compilers, Lab Section: [011, 012, 013]
 * Assignment: A12.
 * Date: Sep 01 2025
 * Professor: Paulo Sousa
@@ -63,7 +63,7 @@
 #include "Step1Coder.h"
 #endif
 
- // Function to perform the VigenËre cipher (encoding or decoding)
+ // Function to perform the Vigen√®re cipher (encoding or decoding)
 void vigenereFile(const eString inputFileName, const eString outputFileName, const eString key, eint encode) {
 	//local variables
 	eint fSize = 0;
@@ -139,11 +139,88 @@ void vigenereFile(const eString inputFileName, const eString outputFileName, con
 	fclose(outputFile);
 }
 
-// Function to perform the VigenËre cipher (encoding or decoding)
+// Function to perform the Vigen√®re cipher (encoding or decoding)
 eString vigenereMem(const eString inputFileName, const eString key, eint encode) {
-	// TO_DO define the return type and local variables
 
-	eString output=NULL;
+	//Defensive prgreamming check for parameters
+	if (key == NULL || strlen(key) == 0) {
+		printf("Key is NULL or empty.\n");
+		exit(EXIT_FAILURE);
+	}
+	if (encode != CYPHER && encode != DECYPHER) {
+		printf("invalid encode flag. Must be CYPHER or DECYPHER.\n");
+		exit(EXIT_FAILURE);
+	}
+	
+	eString output; //The encoded 
+	eint keyLength = strlen(key);
+	
+	eint fileSize = getSizeOfFile(inputFileName); //Get size of file for string allocation
+	output = malloc(fileSize + 1); //Allocate memory for the big ass string that will hold output.
+
+	//Check for correct memory allocation.
+	if (output == NULL) {
+		printf("Memory allocation failed.\n");
+		exit(EXIT_FAILURE);
+	}
+
+	//Defensive prgreamming check for input file name.
+	FILE* input = fopen(inputFileName, "r");
+	if (input == NULL) {
+		printf("Could not open file %s", inputFileName);
+		exit(EXIT_FAILURE);
+	}
+	//else {
+	//	printf("Input File %s opened successfully \n", inputFileName);
+	//}
+	
+
+	//MOVE THIS TO A HELPER METHOD LATER 
+	//Scan files line by line using fgets and cipher or decypher based on the passed value. 
+	//The logic here will be to reduce the range of our operations down to the 127-31 - delete = 95 characters - delete =  wrap at 94 characters
+	//that are actually printable. Then at the end, add 32 to everything circumventing the 32 control characters
+	
+	
+	
+	eint stringPos = 0;
+	eint inputChar;
+	eint outputChar;
+	echar printChar;
+	eint i = 0;
+	eint range = ASCII_RANGE;
+	
+	while ((inputChar = fgetc(input)) != EOF) {
+		if (inputChar == '\n') {
+			output[stringPos] = '\n'; //Print newline character directly to file in the same position as input
+		}
+		else if(inputChar == '\t'){ //Print tab character in same position as input
+			output[stringPos] = '\t'; //Any subsequent special characters below 32 on the ascii chart will need to be manually exempted
+		}
+		else{
+			outputChar = 0;//reset output to 0
+			
+			outputChar = inputChar - 32; //Subtract non printables from output
+			if (encode == CYPHER) { //If encode = 1 / encrypting
+				outputChar = ((outputChar + range) + ((int)key[i]-32)) % range;
+			}
+			else { //DECYPHER
+				outputChar = (((outputChar + range) - ((int)key[i]-32)) + range) % range;
+			}
+			//Readd the 32 characters stripped, cast to char
+			outputChar = outputChar + 32;
+			printChar = (char)outputChar;
+			output[stringPos] = printChar;
+			//increment key, reset if length reached.
+			i++;
+			if (i == keyLength) {
+				i = 0;
+			}
+		}
+		stringPos++;
+	}
+	output[stringPos] = '\0';
+	fclose(input);
+
 	return output;
 
 }
@@ -160,7 +237,16 @@ void decypher(const eString inputFileName, const eString outputFileName, const e
 
 // TO_DO: Get file size (util method)
 eint getSizeOfFile(const eString filename) {
+	FILE *input = fopen(filename, "r");
+	if (input == NULL) {
+		printf("Could not open file %s", filename);
+		exit(EXIT_FAILURE);
+	}
+
 	eint size = 0;
-	size = sizeof(filename);
-    return size;
+	while (fgetc(input) != EOF) {
+		size++;
+	}
+	fclose(input);
+	return size;
 }
