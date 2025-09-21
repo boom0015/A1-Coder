@@ -9,23 +9,23 @@
 # ECHO "=---------------------------------------="
 # ECHO "|  COMPILERS - ALGONQUIN COLLEGE (F25)  |"
 # ECHO "=---------------------------------------="
-# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@           %&@@@@@@@@@@@     @@    î
-# ECHO "    @@       @%% (@@@@@@@@@  @     @@    î
-# ECHO "    @@      @& @   @ @       @     @@    î
-# ECHO "    @@     @ @ %  / /   @@@@@@     @@    î
-# ECHO "    @@      & @ @  @@              @@    î
-# ECHO "    @@       @/ @*@ @ @   @        @@    î
-# ECHO "    @@           @@@@  @@ @ @      @@    î
-# ECHO "    @@            /@@    @@@ @     @@    î
-# ECHO "    @@     @      / /     @@ @     @@    î
-# ECHO "    @@     @ @@   /@/   @@@ @      @@    î
-# ECHO "    @@     @@@@@@@@@@@@@@@         @@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@         S O F I A           @@    î
-# ECHO "    @@                             @@    î
-# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    î
+# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@           %&@@@@@@@@@@@     @@    ‚Äù
+# ECHO "    @@       @%% (@@@@@@@@@  @     @@    ‚Äù
+# ECHO "    @@      @& @   @ @       @     @@    ‚Äù
+# ECHO "    @@     @ @ %  / /   @@@@@@     @@    ‚Äù
+# ECHO "    @@      & @ @  @@              @@    ‚Äù
+# ECHO "    @@       @/ @*@ @ @   @        @@    ‚Äù
+# ECHO "    @@           @@@@  @@ @ @      @@    ‚Äù
+# ECHO "    @@            /@@    @@@ @     @@    ‚Äù
+# ECHO "    @@     @      / /     @@ @     @@    ‚Äù
+# ECHO "    @@     @ @@   /@/   @@@ @      @@    ‚Äù
+# ECHO "    @@     @@@@@@@@@@@@@@@         @@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@         S O F I A           @@    ‚Äù
+# ECHO "    @@                             @@    ‚Äù
+# ECHO "    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    ‚Äù
 # ECHO "                                         "
 # ECHO "[CODER SCRIPT ..........................]"
 # ECHO "                                         "
@@ -35,7 +35,7 @@
 ***********************************************************
 * File name: Reader.c
 * Compiler: MS Visual Studio 2022
-* Course: CST 8152 ñ Compilers, Lab Section: [011, 012, 013]
+* Course: CST 8152 ‚Äì Compilers, Lab Section: [011, 012, 013]
 * Assignment: A12.
 * Date: Sep 01 2025
 * Professor: Paulo Sousa
@@ -63,48 +63,85 @@
 #include "Step1Coder.h"
 #endif
 
- // Function to perform the VigenËre cipher (encoding or decoding)
+ // Function to perform the Vigen√®re cipher (encoding or decoding)
 void vigenereFile(const eString inputFileName, const eString outputFileName, const eString key, eint encode) {
-	//Defensive preogramming checks.
-	if (inputFileName == NULL || strlen(inputFileName) == 0) {
-		printf("Input file name is NULL or empty.\n");
-		exit(EXIT_FAILURE);
-	}
-	if (outputFileName == NULL || strlen(outputFileName) == 0) {
-		printf("Output file name is NULL or empty.\n");
-		exit(EXIT_FAILURE);
-	}
-	if (key == NULL || strlen(key) == 0) {
-		printf("Key is NULL or empty.\n");
-		exit(EXIT_FAILURE);
-	}
-	if (encode != CYPHER && encode != DECYPHER) {
-		printf("Encode flag must be CYPHER or DECYPHER.\n");
-		exit(EXIT_FAILURE);
+	//local variables
+	eint fSize = 0;
+	eint field = 0;
+	echar inputChar;
+	eint i= 0;
+	echar x;
+
+	printf("%s ", inputFileName);
+	// create both the input and output files and create an output file if the file does not exist
+	printf("Hello");
+	FILE* inputFile=fopen(inputFileName, "r");
+	FILE* outputFile = fopen(outputFileName, "w");
+	if (inputFile == NULL) {
+		perror("Error");
+		exit(100);
 	}
 
-	//Create and check File to be made / opened
-	FILE* output = fopen(outputFileName, "w");
-	if (output == NULL) {
-		printf("Could not open file: %s \n", outputFileName);
-		exit(EXIT_FAILURE);
+	//check if the user is trying to encode or decode
+	if (encode == 0) {
+		//get the char from the file
+		while ((inputChar = fgetc(inputFile)) != EOF) {
+			//calculate the correct char
+			x = ((inputChar -32 )- (key[i]-32)+95) % 95;
+
+			//add 32 to the char
+			x=x+32;
+
+			//increment i and check if i has reached the end of the key
+			i++;
+			if(i == 7) {
+				i = 0;
+			}
+
+			//print the char to the file or a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
 	}
-	//else {
-	//	printf("Output File %s opened successfully \n", outputFileName);
-	//}
-	eString postOpString;
-	postOpString = vigenereMem(inputFileName, key, encode);
+	else {
+		
+		//get the char of the from the file
+		while((inputChar = fgetc(inputFile))!=EOF){
 
+			//calculate the new char
+			x = (((inputChar-32) + (key[i]-32)) % 95);
 
-	fputs(postOpString, output);
-	fclose(output);
-	
-	free(postOpString);
+			//add 32 to the char
+			x = x + 32;
 
+			//increment i and check if the end of the key has been reached
+			i++;
+			if (i == 7) {
+				i = 0;
+			}
+
+			// write the char to file or  a newline
+			if (inputChar != '\n') {
+				fprintf(outputFile, "%c", x);
+			}
+			else {
+				fprintf(outputFile, "\n");
+			}
+		}
+	}
+
+	// close the files
+	fclose(inputFile);
+	fclose(outputFile);
 }
 
-// Function to perform the VigenËre cipher (encoding or decoding)
+// Function to perform the Vigen√®re cipher (encoding or decoding)
 eString vigenereMem(const eString inputFileName, const eString key, eint encode) {
+
 	//Defensive prgreamming check for parameters
 	if (key == NULL || strlen(key) == 0) {
 		printf("Key is NULL or empty.\n");
@@ -183,7 +220,9 @@ eString vigenereMem(const eString inputFileName, const eString key, eint encode)
 	}
 	output[stringPos] = '\0';
 	fclose(input);
+
 	return output;
+
 }
 
 // Function to encode (cypher)

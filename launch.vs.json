@@ -8,10 +8,10 @@
       "projectTarget": "Epilog.exe",
       "name": "Epilog.exe",
       "args": [
-        1, //1 means to use coder
-        0, // 0 means to decypher 1 means to cypher
-        "Balls.txt", //input file name
-        "1234.txt"  // output file name
+        1,
+        0,
+        "CODED.txt",
+        "new.txt"
       ]
     }
   ]
